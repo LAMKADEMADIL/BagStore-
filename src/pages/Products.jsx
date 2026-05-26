@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../App'
+import { useCart } from '../lib/CartContext'
 import { supabase } from '../lib/supabase'
 import './Products.css'
 
@@ -9,6 +10,7 @@ export default function Products() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [imageErrors, setImageErrors] = useState({})
   const { lang, t } = useLang()
+  const { addItem } = useCart()
 
   useEffect(() => {
     fetchProducts()
@@ -94,7 +96,7 @@ export default function Products() {
                   loading="lazy"
                 />
                 <div className="product-overlay">
-                  <button className="quick-add">{t.addToCart}</button>
+                  <button className="quick-add" onClick={() => addItem(product)}>{t.addToCart}</button>
                 </div>
               </div>
               <div className="product-info">
