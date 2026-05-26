@@ -3,8 +3,6 @@ import { useNavigate } from '../hooks/useNavigate'
 import { useCart } from '../lib/CartContext'
 import { useAuth } from '../lib/AuthContext'
 import { useLang } from '../App'
-import { db } from '../lib/firebase'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import './Cart.css'
 
 export default function Cart() {
@@ -16,7 +14,7 @@ export default function Cart() {
   const [message, setMessage] = useState(null)
   const [imageErrors, setImageErrors] = useState({})
 
-  const handleCheckout = async () => {
+  const handleCheckout = () => {
     if (!user) {
       setPage('login')
       return
@@ -26,21 +24,25 @@ export default function Cart() {
     setMessage(null)
 
     try {
-      const orderItems = items.map(item => ({
-        productId: item.id,
-        productName: item.name,
-        quantity: item.quantity,
-        price: parseFloat(item.price)
-      }))
-
-      await addDoc(collection(db, 'orders'), {
+      const order = {
+        id: Date.now().toString(),
         userId: user.uid,
         userEmail: user.email,
-        items: orderItems,
+        items: items.map(item => ({
+          productId: item.id,
+          productName: item.name,
+          quantity: item.quantity,
+          price: parseFloat(item.price)
+        })),
         totalPrice,
         status: 'pending',
-        createdAt: serverTimestamp()
-      })
+        createdAt: new Date().toISOString()
+      }
+
+      const saved = localStorage.getItem('bagstore_orders')
+      const orders = saved ? JSON.parse(saved) : []
+      orders.unshift(order)
+      localStorage.setItem('bagstore_orders', JSON.stringify(orders))
 
       clearCart()
       setMessage({ type: 'success', text: t.checkoutSuccess })

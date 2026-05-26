@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/AuthContext'
 import { useLang } from '../App'
-import { db } from '../lib/firebase'
-import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore'
 import './Dashboard.css'
 
 export default function Dashboard() {
@@ -17,22 +15,18 @@ export default function Dashboard() {
       return
     }
 
-    const q = query(
-      collection(db, 'orders'),
-      where('userId', '==', user.uid),
-      orderBy('createdAt', 'desc')
-    )
-
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
-      setOrders(items)
+    try {
+      const saved = localStorage.getItem('bagstore_orders')
+      const allOrders = saved ? JSON.parse(saved) : []
+      const userOrders = allOrders
+        .filter(order => order.userId === user.uid)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      setOrders(userOrders)
+    } catch (e) {
+      console.error('Error loading orders:', e)
+    } finally {
       setLoading(false)
-    }, (error) => {
-      console.error('Error fetching orders:', error)
-      setLoading(false)
-    })
-
-    return unsubscribe
+    }
   }, [user])
 
   const statusLabels = {
@@ -82,8 +76,8 @@ export default function Dashboard() {
                     </span>
                   </div>
                   <span className="order-date">
-                    {order.createdAt?.toDate
-                      ? order.createdAt.toDate().toLocaleDateString(lang === 'ar' ? 'ar-SA' : lang === 'fr' ? 'fr-FR' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+                    {order.createdAt
+                      ? new Date(order.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-SA' : lang === 'fr' ? 'fr-FR' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
                       : '-'}
                   </span>
                 </div>

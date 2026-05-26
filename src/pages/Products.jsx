@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../App'
 import { useCart } from '../lib/CartContext'
-import { db } from '../lib/firebase'
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore'
+import { mockProducts } from '../lib/mockData'
 import './Products.css'
 
 export default function Products() {
@@ -14,18 +13,18 @@ export default function Products() {
   const { addItem } = useCart()
 
   useEffect(() => {
-    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'))
-
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
-      setProducts(items)
-      setLoading(false)
-    }, (error) => {
-      console.error('Error fetching products:', error)
-      setLoading(false)
-    })
-
-    return unsubscribe
+    const saved = localStorage.getItem('bagstore_products')
+    if (saved) {
+      try {
+        setProducts(JSON.parse(saved))
+      } catch {
+        setProducts(mockProducts)
+      }
+    } else {
+      localStorage.setItem('bagstore_products', JSON.stringify(mockProducts))
+      setProducts(mockProducts)
+    }
+    setLoading(false)
   }, [])
 
   const categories = [

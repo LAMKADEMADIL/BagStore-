@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../lib/AuthContext'
 import { useLang } from '../App'
-import { db } from '../lib/firebase'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import './Admin.css'
 
 export default function Admin() {
@@ -25,15 +23,21 @@ export default function Admin() {
     setMessage(null)
 
     try {
-      await addDoc(collection(db, 'products'), {
+      const saved = localStorage.getItem('bagstore_products')
+      const products = saved ? JSON.parse(saved) : []
+
+      const newProduct = {
+        id: Date.now().toString(),
         name: formData.name,
         description: formData.description,
         price: parseFloat(formData.price),
         category: formData.category,
         image_url: formData.image_url,
-        stock: parseInt(formData.stock),
-        createdAt: serverTimestamp()
-      })
+        stock: parseInt(formData.stock)
+      }
+
+      products.unshift(newProduct)
+      localStorage.setItem('bagstore_products', JSON.stringify(products))
 
       setMessage({ type: 'success', text: t.addSuccess })
       setFormData({ name: '', description: '', price: '', category: '', image_url: '', stock: '' })
