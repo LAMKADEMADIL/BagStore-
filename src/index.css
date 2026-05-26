@@ -1,14 +1,38 @@
-* {
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+*, *::before, *::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: #f5f5f5;
-  color: #333;
-  direction: rtl;
+  font-family: 'Inter', 'Cairo', sans-serif;
+  background: linear-gradient(135deg, #f0f2f5 0%, #e8ecf1 100%);
+  color: #1a1a2e;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body[dir="rtl"] {
+  font-family: 'Cairo', 'Inter', sans-serif;
+}
+
+body[dir="rtl"] .navbar-links button,
+body[dir="rtl"] .hero h1,
+body[dir="rtl"] .hero p,
+body[dir="rtl"] .feature,
+body[dir="rtl"] .product-card,
+body[dir="rtl"] .admin-form,
+body[dir="rtl"] .admin-form input,
+body[dir="rtl"] .admin-form textarea,
+body[dir="rtl"] .admin-form select,
+body[dir="rtl"] .footer {
+  font-family: 'Cairo', 'Inter', sans-serif;
 }
 
 .app {
@@ -18,55 +42,149 @@ body {
 }
 
 .navbar {
-  background: #2c3e50;
+  background: rgba(26, 26, 46, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   color: white;
-  padding: 15px 20px;
+  padding: 0 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  height: 70px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .navbar-brand {
-  font-size: 1.5em;
-  font-weight: bold;
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
 }
 
-.navbar-links {
+.navbar-center {
   display: flex;
+  gap: 8px;
+}
+
+.navbar-center button {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  position: relative;
+  font-family: inherit;
+}
+
+.navbar-center button:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.navbar-center button.active {
+  color: white;
+  background: rgba(102, 126, 234, 0.25);
+}
+
+.navbar-center button.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 3px 3px 0 0;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
   gap: 15px;
 }
 
-.navbar-links button {
+.lang-selector {
+  display: flex;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.lang-btn {
   background: none;
   border: none;
-  color: white;
+  color: rgba(255, 255, 255, 0.5);
   cursor: pointer;
-  font-size: 1em;
-  padding: 8px 15px;
-  border-radius: 5px;
-  transition: background 0.3s;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: inherit;
 }
 
-.navbar-links button:hover {
-  background: rgba(255, 255, 255, 0.2);
+.lang-btn:hover {
+  color: rgba(255, 255, 255, 0.8);
 }
 
-.navbar-links button.active {
-  background: #3498db;
+.lang-btn.active-lang {
+  color: white;
+  background: rgba(102, 126, 234, 0.4);
 }
 
 .main-content {
   flex: 1;
-  max-width: 1400px;
+  max-width: 1300px;
   width: 100%;
-  margin: 20px auto;
+  margin: 0 auto;
+  padding: 30px 20px;
 }
 
 .footer {
-  background: #2c3e50;
-  color: white;
+  background: rgba(26, 26, 46, 0.98);
+  color: rgba(255, 255, 255, 0.7);
   text-align: center;
-  padding: 20px;
-  margin-top: 40px;
+  padding: 25px 20px;
+  margin-top: 60px;
+  font-size: 0.9rem;
+  letter-spacing: 0.3px;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 15px;
+  }
+
+  .navbar-center {
+    gap: 4px;
+  }
+
+  .navbar-center button {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  .lang-btn {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+  }
+
+  .main-content {
+    padding: 20px 15px;
+  }
 }

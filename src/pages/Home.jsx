@@ -1,25 +1,31 @@
 import './Home.css'
 
-export default function Home() {
+export default function Home({ t }) {
   return (
     <div className="home-container">
       <div className="hero">
-        <h1>مرحباً بك في BagStore</h1>
-        <p>أفضل متجر للحقائب والحقائب المدرسية والسفر</p>
-        <button className="cta-button">استكشف المنتجات</button>
+        <div className="hero-overlay"></div>
+        <div className="hero-content">
+          <h1>{t.heroTitle}</h1>
+          <p>{t.heroSubtitle}</p>
+          <button className="hero-cta">{t.heroCta}</button>
+        </div>
       </div>
       <div className="features">
-        <div className="feature">
-          <h3>🎒 منتجات متنوعة</h3>
-          <p>حقائب مدرسية وسفر وأكثر</p>
+        <div className="feature-card">
+          <div className="feature-icon">🎒</div>
+          <h3>{t.featProductsTitle}</h3>
+          <p>{t.featProductsDesc}</p>
         </div>
-        <div className="feature">
-          <h3>💰 أسعار منافسة</h3>
-          <p>أفضل الأسعار في السوق</p>
+        <div className="feature-card">
+          <div className="feature-icon">💰</div>
+          <h3>{t.featPricesTitle}</h3>
+          <p>{t.featPricesDesc}</p>
         </div>
-        <div className="feature">
-          <h3>🚚 توصيل سريع</h3>
-          <p>توصيل آمن وسريع</p>
+        <div className="feature-card">
+          <div className="feature-icon">🚚</div>
+          <h3>{t.featDeliveryTitle}</h3>
+          <p>{t.featDeliveryDesc}</p>
         </div>
       </div>
     </div>
