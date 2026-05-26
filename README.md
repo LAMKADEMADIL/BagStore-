@@ -1,76 +1,74 @@
-# BagStore - 🛍️ متجر الحقائب الإلكتروني
+# BagStore - Boutique en ligne de sacs
 
-**متجر إلكتروني متكامل** لبيع الحقائب المدرسية، حقائب السفر، الحقائب الرياضية وحقائب العمل.
-واجهة عصرية احترافية مع دعم 3 لغات.
-
----
-
-## ✨ المميزات
-
-| الميزة | الحالة |
-|--------|--------|
-| 🎨 **تصميم احترافي** متجاوب مع جميع الشاشات | ✅ مكتمل |
-| 🌐 **3 لغات** (العربية 🇸🇦 - الإنجليزية 🇬🇧 - الفرنسية 🇫🇷) | ✅ مكتمل |
-| 🛍️ **عرض المنتجات** مع فلتر حسب الفئة | ✅ مكتمل |
-| 🛒 **سلة التسوق** (إضافة - إزالة - تعديل الكمية) | ✅ مكتمل |
-| 📦 **إتمام الطلبات** مع حفظ محلي | ✅ مكتمل |
-| 🔐 **تسجيل الدخول** عبر Firebase Authentication | ✅ مكتمل |
-| 📊 **لوحة المستخدم** (عرض الطلبات السابقة) | ✅ مكتمل |
-| 👨‍💼 **لوحة المسؤول** (إضافة منتجات جديدة) | ✅ مكتمل |
-| 💾 **تخزين محلي** (localStorage) بدون قاعدة بيانات | ✅ مكتمل |
-| 🔥 **قاعدة بيانات Firebase** (جاهزة للربط لاحقاً) | ⏳ لاحقاً |
+Application web moderne pour la vente de sacs scolaires, sacs de voyage, sacs de sport et sacs de travail.
+Interface professionnelle avec support de 3 langues.
 
 ---
 
-## 🚀 التقنيات المستخدمة
+## Fonctionnalites
 
-- **Frontend**: React 18 + Vite
-- **Authentication**: Firebase Auth
-- **Database**: Firestore (Firebase) - غير مفعل حالياً
-- **التخزين الحالي**: localStorage
-- **التصميم**: CSS3 خالص (بدون مكتبات)
-- **الخطوط**: Cairo (عربي) + Inter (إنجليزي/فرنسي)
+- Design responsive et professionnel
+- 3 langues (arabe, anglais, francais)
+- Affichage des produits avec filtre par categorie
+- Panier d'achat (ajout, suppression, modification des quantites)
+- Passation de commandes avec stockage local
+- Authentification via Firebase
+- Tableau de bord utilisateur (historique des commandes)
+- Panneau d'administration (ajout de produits)
+- Stockage local (localStorage) sans base de donnees
+- Base de donnees Firebase prete pour connexion ulterieure
 
 ---
 
-## 🖥️ تشغيل المشروع
+## Technologies utilisees
+
+- Frontend: React 18 + Vite
+- Authentification: Firebase Auth
+- Base de donnees: Firestore (Firebase) - non active actuellement
+- Stockage actuel: localStorage
+- Design: CSS3 pur
+- Polices: Cairo (arabe) + Inter (anglais/francais)
+
+---
+
+## Demarrage rapide
 
 ```bash
-# 1. تثبيت المتعلقات
+# 1. Installation des dependances
 npm install
 
-# 2. تشغيل سيرفر التطوير
+# 2. Lancement du serveur de developpement
 npm run dev
 
-# 3. فتح المتصفح
+# 3. Ouvrir le navigateur
 # http://localhost:3000
 ```
 
 ---
 
-## 📁 هيكل المشروع
+## Structure du projet
 
 ```
 BagStore/
 ├── src/
 │   ├── pages/
-│   │   ├── Home.jsx / Home.css     ← الصفحة الرئيسية
-│   │   ├── Products.jsx / Products.css  ← المنتجات والفلتر
-│   │   ├── Cart.jsx / Cart.css     ← سلة التسوق والشراء
-│   │   ├── Login.jsx / Login.css   ← تسجيل الدخول
-│   │   ├── Dashboard.jsx / Dashboard.css  ← لوحة المستخدم
-│   │   └── Admin.jsx / Admin.css   ← لوحة المسؤول
+│   │   ├── Home.jsx / Home.css
+│   │   ├── Products.jsx / Products.css
+│   │   ├── Cart.jsx / Cart.css
+│   │   ├── Login.jsx / Login.css
+│   │   ├── Dashboard.jsx / Dashboard.css
+│   │   └── Admin.jsx / Admin.css
 │   ├── lib/
-│   │   ├── firebase.js             ← إعدادات Firebase
-│   │   ├── AuthContext.jsx         ← السياق للمصادقة
-│   │   ├── CartContext.jsx         ← السياق للسلة
-│   │   ├── translations.js        ← ملف الترجمة (3 لغات)
-│   │   └── mockData.js            ← بيانات المنتجات التجريبية
+│   │   ├── firebase.js
+│   │   ├── AuthContext.jsx
+│   │   ├── CartContext.jsx
+│   │   ├── translations.js
+│   │   └── mockData.js
 │   ├── hooks/
-│   │   └── useNavigate.js         ← Hook التنقل
-│   ├── App.jsx                      ← المكون الرئيسي
-│   ├── App.css / index.css          ← التصميم العام
-│   └── main.jsx                     ← نقطة البداية
+│   │   └── useNavigate.js
+│   ├── App.jsx
+│   ├── App.css / index.css
+│   └── main.jsx
 ├── index.html
 ├── vite.config.js
 ├── package.json
@@ -79,54 +77,54 @@ BagStore/
 
 ---
 
-## 🌐 تبديل اللغة
+## Changement de langue
 
-- زر اللغة في أعلى يمين الشاشة
-- يدعم الاتجاه (RTL للعربية، LTL للإنجليزية والفرنسية)
-- ترجمة كاملة لجميع عناصر الواجهة
-
----
-
-## 👨‍💼 لوحة المسؤول
-
-لإضافة منتجات جديدة:
-1. سجّل حساب جديد
-2. اذهب إلى "Admin" في القائمة
-3. املأ بيانات المنتج (اسم، وصف، سعر، فئة، صورة، كمية)
-4. اضغط "إضافة المنتج" → يحفظ تلقائياً
+- Bouton de langue en haut a droite de l'ecran
+- Support RTL pour l'arabe, LTR pour l'anglais et le francais
+- Traduction complete de tous les elements de l'interface
 
 ---
 
-## 📦 نظام الطلبات
+## Panneau d'administration
 
-1. تصفح المنتجات
-2. أضف إلى السلة
-3. اذهب إلى السلة (الأيقونة 🛒)
-4. عدّل الكميات أو احذف
-5. اضغط "إتمام الطلب" (يتطلب تسجيل الدخول)
-6. شاهد طلباتك في Dashboard
-
----
-
-## 🔜 الخطوات القادمة
-
-- [ ] ربط قاعدة البيانات Firebase Firestore
-- [ ] نظام الدفع (Stripe/PayPal)
-- [ ] رفع الصور مباشرة (Firebase Storage)
-- [ ] بحث عن المنتجات
-- [ ] تقييمات وتعليقات
-- [ ] إشعارات الطلبات
-- [ ] رفع الموقع على Vercel/Netlify
+Pour ajouter de nouveaux produits:
+1. Creez un compte
+2. Allez dans "Admin" dans le menu
+3. Remplissez les informations du produit (nom, description, prix, categorie, image, stock)
+4. Cliquez sur "Ajouter le produit" - sauvegarde automatique
 
 ---
 
-## 📞 تواصل
+## Systeme de commandes
 
-**المؤلف**: LAMKADEMADIL
+1. Parcourez les produits
+2. Ajoutez au panier
+3. Allez dans le panier (icone)
+4. Modifiez les quantites ou supprimez
+5. Cliquez sur "Commander" (necessite une connexion)
+6. Consultez vos commandes dans le tableau de bord
+
+---
+
+## Prochaines etapes
+
+- Connexion a la base de donnees Firebase Firestore
+- Systeme de paiement (Stripe/PayPal)
+- Upload d'images (Firebase Storage)
+- Recherche de produits
+- Avis et commentaires
+- Notifications de commandes
+- Deploiement sur Vercel/Netlify
+
+---
+
+## Contact
+
+**Auteur**: LAMKADEMADIL
 **GitHub**: https://github.com/LAMKADEMADIL/BagStore-.git
 
 ---
 
-## 📄 الترخيص
+## Licence
 
-MIT - استخدمه بحرية لأي غرض.
+MIT - Utilisation libre pour tout usage.
