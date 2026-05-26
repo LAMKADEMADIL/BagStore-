@@ -1,15 +1,16 @@
+import { useState } from 'react'
 import { useNavigate } from '../hooks/useNavigate'
 import { useCart } from '../lib/CartContext'
 import { useAuth } from '../lib/AuthContext'
-import { supabase } from '../lib/supabase'
 import { useLang } from '../App'
-import { useState } from 'react'
+import { db } from '../lib/firebase'
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import './Cart.css'
 
 export default function Cart() {
-  const { items, removeItem, updateQuantity, clearCart, totalPrice } = useCart()
+  const { items, removeItem, updateQuantity, clearCart, totalPrice, totalItems } = useCart()
   const { user } = useAuth()
-  const { t, lang } = useLang()
+  const { t } = useLang()
   const { setPage } = useNavigate()
   const [checkingOut, setCheckingOut] = useState(false)
   const [message, setMessage] = useState(null)
@@ -25,30 +26,21 @@ export default function Cart() {
     setMessage(null)
 
     try {
-      const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .insert([{
-          user_id: user.id,
-          total_price: totalPrice,
-          status: 'pending'
-        }])
-        .select()
-        .single()
-
-      if (orderError) throw orderError
-
       const orderItems = items.map(item => ({
-        order_id: order.id,
-        product_id: item.id,
+        productId: item.id,
+        productName: item.name,
         quantity: item.quantity,
         price: parseFloat(item.price)
       }))
 
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .insert(orderItems)
-
-      if (itemsError) throw itemsError
+      await addDoc(collection(db, 'orders'), {
+        userId: user.uid,
+        userEmail: user.email,
+        items: orderItems,
+        totalPrice,
+        status: 'pending',
+        createdAt: serverTimestamp()
+      })
 
       clearCart()
       setMessage({ type: 'success', text: t.checkoutSuccess })
@@ -71,11 +63,7 @@ export default function Cart() {
             {t.shopNow}
           </button>
         </div>
-        {message && (
-          <div className={`cart-message ${message.type}`}>
-            {message.text}
-          </div>
-        )}
+        {message && <div className={`cart-message ${message.type}`}>{message.text}</div>}
       </div>
     )
   }
@@ -84,14 +72,10 @@ export default function Cart() {
     <div className="cart-page">
       <div className="cart-header">
         <h1>{t.cartTitle}</h1>
-        <span className="cart-count">{items.length} {t.cartCount}</span>
+        <span className="cart-count">{totalItems} {t.cartCount}</span>
       </div>
 
-      {message && (
-        <div className={`cart-message ${message.type}`}>
-          {message.text}
-        </div>
-      )}
+      {message && <div className={`cart-message ${message.type}`}>{message.text}</div>}
 
       <div className="cart-content">
         <div className="cart-items">
@@ -101,44 +85,21 @@ export default function Cart() {
                 {imageErrors[item.id] ? (
                   <div className="cart-img-placeholder">🎒</div>
                 ) : (
-                  <img
-                    src={item.image_url}
-                    alt={item.name}
-                    className="cart-item-img"
-                    onError={() => setImageErrors(prev => ({ ...prev, [item.id]: true }))}
-                  />
+                  <img src={item.image_url} alt={item.name} className="cart-item-img"
+                    onError={() => setImageErrors(prev => ({ ...prev, [item.id]: true }))} />
                 )}
               </div>
               <div className="cart-item-info">
                 <h3>{item.name}</h3>
-                <p className="cart-item-price">
-                  ${parseFloat(item.price).toFixed(2)}
-                </p>
+                <p className="cart-item-price">${parseFloat(item.price).toFixed(2)}</p>
               </div>
               <div className="cart-item-qty">
-                <button
-                  className="qty-btn"
-                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                >
-                  −
-                </button>
+                <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)}>−</button>
                 <span>{item.quantity}</span>
-                <button
-                  className="qty-btn"
-                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                >
-                  +
-                </button>
+                <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity + 1)}>+</button>
               </div>
-              <div className="cart-item-total">
-                ${(parseFloat(item.price) * item.quantity).toFixed(2)}
-              </div>
-              <button
-                className="cart-remove-btn"
-                onClick={() => removeItem(item.id)}
-              >
-                ✕
-              </button>
+              <div className="cart-item-total">${(parseFloat(item.price) * item.quantity).toFixed(2)}</div>
+              <button className="cart-remove-btn" onClick={() => removeItem(item.id)}>✕</button>
             </div>
           ))}
         </div>
@@ -148,16 +109,10 @@ export default function Cart() {
           <div className="cart-summary-total">
             <span>${totalPrice.toFixed(2)}</span>
           </div>
-          <button
-            className="checkout-btn"
-            onClick={handleCheckout}
-            disabled={checkingOut}
-          >
+          <button className="checkout-btn" onClick={handleCheckout} disabled={checkingOut}>
             {checkingOut ? '...' : t.checkout}
           </button>
-          <button className="clear-cart-btn" onClick={clearCart}>
-            {t.remove} {t.cartTitle}
-          </button>
+          <button className="clear-cart-btn" onClick={clearCart}>{t.remove} {t.cartTitle}</button>
         </div>
       </div>
     </div>

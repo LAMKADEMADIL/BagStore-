@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../App'
 import { useCart } from '../lib/CartContext'
-import { supabase } from '../lib/supabase'
+import { db } from '../lib/firebase'
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore'
 import './Products.css'
 
 export default function Products() {
@@ -9,28 +10,23 @@ export default function Products() {
   const [loading, setLoading] = useState(true)
   const [activeCategory, setActiveCategory] = useState('all')
   const [imageErrors, setImageErrors] = useState({})
-  const { lang, t } = useLang()
+  const { t } = useLang()
   const { addItem } = useCart()
 
   useEffect(() => {
-    fetchProducts()
-  }, [])
+    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'))
 
-  const fetchProducts = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .order('created_at', { ascending: false })
-
-      if (error) throw error
-      setProducts(data || [])
-    } catch (error) {
-      console.error('Error fetching products:', error)
-    } finally {
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+      setProducts(items)
       setLoading(false)
-    }
-  }
+    }, (error) => {
+      console.error('Error fetching products:', error)
+      setLoading(false)
+    })
+
+    return unsubscribe
+  }, [])
 
   const categories = [
     { key: 'all', label: t.allCategories },
@@ -96,7 +92,9 @@ export default function Products() {
                   loading="lazy"
                 />
                 <div className="product-overlay">
-                  <button className="quick-add" onClick={() => addItem(product)}>{t.addToCart}</button>
+                  <button className="quick-add" onClick={() => addItem(product)}>
+                    {t.addToCart}
+                  </button>
                 </div>
               </div>
               <div className="product-info">
@@ -106,14 +104,9 @@ export default function Products() {
                 <h3>{product.name}</h3>
                 <p className="product-desc">{product.description}</p>
                 <div className="product-meta">
-                  <span className="product-price">
-                    {t.currency === 'دولار' ? '$' : t.currency === 'USD' ? '$' : '€'}
-                    {parseFloat(product.price).toFixed(2)}
-                  </span>
+                  <span className="product-price">${parseFloat(product.price).toFixed(2)}</span>
                   <span className="product-stock">
-                    {product.stock > 0
-                      ? `${product.stock} ${t.stock}`
-                      : ''}
+                    {product.stock > 0 ? `${product.stock} ${t.stock}` : ''}
                   </span>
                 </div>
               </div>

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/AuthContext'
-import { supabase } from '../lib/supabase'
 import { useLang } from '../App'
+import { db } from '../lib/firebase'
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore'
 import './Dashboard.css'
 
 export default function Dashboard() {
@@ -11,25 +12,28 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (user) fetchOrders()
-  }, [user])
-
-  const fetchOrders = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('orders')
-        .select('*, order_items(*)')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-
-      if (error) throw error
-      setOrders(data || [])
-    } catch (error) {
-      console.error('Error fetching orders:', error)
-    } finally {
+    if (!user) {
       setLoading(false)
+      return
     }
-  }
+
+    const q = query(
+      collection(db, 'orders'),
+      where('userId', '==', user.uid),
+      orderBy('createdAt', 'desc')
+    )
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+      setOrders(items)
+      setLoading(false)
+    }, (error) => {
+      console.error('Error fetching orders:', error)
+      setLoading(false)
+    })
+
+    return unsubscribe
+  }, [user])
 
   const statusLabels = {
     pending: t.orderPending,
@@ -37,16 +41,25 @@ export default function Dashboard() {
     cancelled: t.orderCancelled
   }
 
+  if (!user) {
+    return (
+      <div className="dashboard-page">
+        <div className="no-orders">
+          <div className="no-orders-icon">🔐</div>
+          <h3>{t.login}</h3>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="dashboard-page">
       <div className="dashboard-header">
         <div>
-          <h1>{t.welcomeBack}, {user?.user_metadata?.name || user?.email}</h1>
-          <p>{user?.email}</p>
+          <h1>{t.welcomeBack}, {user.displayName || user.email}</h1>
+          <p>{user.email}</p>
         </div>
-        <button className="logout-btn" onClick={signOut}>
-          {t.logout}
-        </button>
+        <button className="logout-btn" onClick={signOut}>{t.logout}</button>
       </div>
 
       <div className="dashboard-section">
@@ -63,31 +76,28 @@ export default function Dashboard() {
               <div key={order.id} className="order-card">
                 <div className="order-header">
                   <div>
-                    <span className="order-id">#{order.id}</span>
+                    <span className="order-id">#{order.id.slice(-6)}</span>
                     <span className={`order-status status-${order.status}`}>
                       {statusLabels[order.status] || order.status}
                     </span>
                   </div>
                   <span className="order-date">
-                    {new Date(order.created_at).toLocaleDateString(
-                      lang === 'ar' ? 'ar-SA' : lang === 'fr' ? 'fr-FR' : 'en-US',
-                      { year: 'numeric', month: 'short', day: 'numeric' }
-                    )}
+                    {order.createdAt?.toDate
+                      ? order.createdAt.toDate().toLocaleDateString(lang === 'ar' ? 'ar-SA' : lang === 'fr' ? 'fr-FR' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+                      : '-'}
                   </span>
                 </div>
                 <div className="order-items">
-                  {order.order_items?.map(item => (
-                    <div key={item.id} className="order-item">
-                      <span>×{item.quantity}</span>
+                  {order.items?.map((item, i) => (
+                    <div key={i} className="order-item">
+                      <span>{item.productName} ×{item.quantity}</span>
                       <span>${parseFloat(item.price).toFixed(2)}</span>
                     </div>
                   ))}
                 </div>
                 <div className="order-total">
                   <span>{t.orderTotal}</span>
-                  <span className="total-amount">
-                    ${parseFloat(order.total_price).toFixed(2)}
-                  </span>
+                  <span className="total-amount">${parseFloat(order.totalPrice).toFixed(2)}</span>
                 </div>
               </div>
             ))}
